@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Mr. Adie!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0a12;
+            --bg2: #12121f;
+            --gold: #f0a500;
+            --gold-light: #ffd166;
+            --accent: #ff6b35;
+            --accent2: #e63946;
+            --fg: #f5f0e8;
+            --muted: #8a8697;
+            --card: rgba(255,255,255,0.04);
+            --border: rgba(240,165,0,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg);
+            color: var(--fg);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* ===== CANVAS PARTIKEL ===== */
+        #particleCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== LAYAR-LAYAR ===== */
+        .screen {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+            pointer-events: none;
+            padding: 20px;
+        }
+        .screen.active {
+            opacity: 1;
+            transform: scale(1);
+            pointer-events: all;
+        }
+
+        /* ===== SCREEN 1: SPLASH ===== */
+        .splash-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2.5rem, 7vw, 5rem);
+            font-weight: 900;
+            text-align: center;
+            background: linear-gradient(135deg, var(--gold), var(--accent), var(--gold-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s ease-in-out infinite;
+            background-size: 200% 200%;
+            line-height: 1.2;
+        }
+        @keyframes shimmer {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .splash-name {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(3rem, 10vw, 7rem);
+            font-weight: 900;
+            color: var(--gold);
+            text-align: center;
+            margin-top: 10px;
+            text-shadow: 0 0 40px rgba(240,165,0,0.3), 0 0 80px rgba(240,165,0,0.1);
+            opacity: 0;
+            animation: nameReveal 1.2s ease forwards 0.8s;
+        }
+        @keyframes nameReveal {
+            0% { opacity: 0; transform: translateY(30px) scale(0.8); letter-spacing: 0.5em; }
+            100% { opacity: 1; transform: translateY(0) scale(1); letter-spacing: 0.05em; }
+        }
+
+        .splash-sub {
+            color: var(--muted);
+            font-size: clamp(0.85rem, 2vw, 1.1rem);
+            margin-top: 20px;
+            font-weight: 300;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 1.6s;
+        }
+        @keyframes fadeUp {
+            to { opacity: 1; transform: translateY(0); }
+            from { transform: translateY(15px); }
+        }
+
+        .btn-main {
+            margin-top: 40px;
+            padding: 16px 48px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--gold), var(--accent));
+            color: var(--bg);
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.25s, box-shadow 0.25s;
+            opacity: 0;
+            animation: fadeUp 0.8s ease forwards 2.2s;
+        }
+        .btn-main:hover {
+            transform: translateY(-3px) scale(1.03);
+            box-shadow: 0 10px 40px rgba(240,165,0,0.35);
+        }
+        .btn-main:active { transform: scale(0.97); }
+        .btn-main::after {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.2) 0%, transparent 60%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .btn-main:hover::after { opacity: 1; }
+
+        /* ===== SCREEN 2: TIUP LILIN ===== */
+        .game-header {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.5rem, 4vw, 2.2rem);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 8px;
+            color: var(--gold-light);
+        }
+        .game-instruction {
+            color: var(--muted);
+            font-size: 0.9rem;
+            text-align: center;
+            margin-bottom: 24px;
+        }
+        .candle-container {
+            display: flex;
+            gap: clamp(16px, 4vw, 40px);
+            align-items: flex-end;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .candle {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .candle:hover { transform: scale(1.08); }
+        .candle:active { transform: scale(0.95); }
+
+        .flame-wrap {
+            width: 24px; height: 36px;
+            position: relative;
+            transition: opacity 0.5s, transform 0.5s;
+        }
+        .flame-wrap.out {
+            opacity: 0;
+            transform: translateY(-20px) scale(0);
+        }
+        .flame {
+            position: absolute;
+            bottom: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 16px; height: 28px;
+            background: radial-gradient(ellipse at bottom, #fff 0%, #ffe066 30%, #f0a500 60%, transparent 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flicker 0.4s ease-in-out infinite alternate;
+        }
+        .flame-glow {
+            position: absolute;
+            bottom: -5px; left: 50%;
+            transform: translateX(-50%);
+            width: 40px; height: 40px;
+            background: radial-gradient(circle, rgba(240,165,0,0.3) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: flicker 0.4s ease-in-out infinite alternate;
+        }
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scaleY(1) scaleX(1); }
+            100% { transform: translateX(-50%) scaleY(1.15) scaleX(0.9); }
+        }
+
+        .candle-body {
+            width: 22px;
+            height: clamp(70px, 15vw, 110px);
+            background: linear-gradient(180deg, #f5e6c8, #e8d5a8, #dbc992);
+            border-radius: 3px 3px 5px 5px;
+            position: relative;
+            box-shadow: inset -4px 0 8px rgba(0,0,0,0.08);
+        }
+        .candle-body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 50%;
+            transform: translateX(-50%);
+            width: 3px; height: 10px;
+            background: #333;
+            border-radius: 2px;
+        }
+
+        .cake-base {
+            margin-top: -4px;
+            width: clamp(260px, 70vw, 420px);
+            height: clamp(50px, 10vw, 70px);
+            background: linear-gradient(180deg, var(--accent2), #c1121f, #a4161a);
+            border-radius: 10px 10px 18px 18px;
+            position: relative;
+            box-shadow: 0 8px 30px rgba(230,57,70,0.25);
+        }
+        .cake-base::before {
+            content: '';
+            position: absolute;
+            top: -12px; left: -8px; right: -8px;
+            height: 24px;
+            background: linear-gradient(180deg, #fff5e0, #f5e6c8);
+            border-radius: 12px 12px 0 0;
+            /* frosting */
+        }
+        .cake-base::after {
+            content: '';
+            position: absolute;
+            top: -6px; left: 10px; right: 10px;
+            height: 16px;
+            background:
+                radial-gradient(circle at 15% 100%, #ffd166 6px, transparent 6px),
+                radial-gradient(circle at 35% 100%, #ffd166 6px, transparent 6px),
+                radial-gradient(circle at 55% 100%, #ffd166 6px, transparent 6px),
+                radial-gradient(circle at 75% 100%, #ffd166 6px, transparent 6px),
+                radial-gradient(circle at 92% 100%, #ffd166 6px, transparent 6px);
+        }
+
+        .lilin-counter {
+            margin-top: 20px;
+            font-size: 1rem;
+            color: var(--gold);
+            font-weight: 600;
+        }
+
+        .smoke {
+            position: absolute;
+            width: 6px; height: 6px;
+            background: rgba(200,200,200,0.4);
+            border-radius: 50%;
+            animation: smokeRise 1s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes smokeRise {
+            0% { opacity: 0.6; transform: translateY(0) scale(1); }
+            100% { opacity: 0; transform: translateY(-60px) scale(3); }
+        }
+
+        /* ===== SCREEN 3: TANGKAP HADIAH ===== */
+        #giftCanvas {
+            border-radius: 16px;
+            border: 2px solid var(--border);
+            background: var(--bg2);
+            cursor: pointer;
+            max-width: 100%;
+            touch-action: none;
+        }
+        .gift-hud {
+            display: flex;
+            gap: 30px;
+            margin-bottom: 16px;
+        }
+        .hud-item {
+            text-align: center;
+        }
+        .hud-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--muted);
+        }
+        .hud-value {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        /* ===== SCREEN 4: BUKA KADO ===== */
+        .gift-box-wrapper {
+            position: relative;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+        .gift-box-wrapper:hover { transform: scale(1.05); }
+        .gift-box-wrapper:active { transform: scale(0.97); }
+
+        .gift-box-visual {
+            width: clamp(180px, 40vw, 260px);
+            height: clamp(180px, 40vw, 260px);
+            position: relative;
+        }
+        .gift-box-body {
+            width: 100%; height: 100%;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 16px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(255,107,53,0.2);
+        }
+        .gift-ribbon-h {
+            position: absolute;
+            top: 50%; left: 0; right: 0;
+            height: 24px;
+            background: var(--gold);
+            transform: translateY(-50%);
+        }
+        .gift-ribbon-v {
+            position: absolute;
+            left: 50%; top: 0; bottom: 0;
+            width: 24px;
+            background: var(--gold);
+            transform: translateX(-50%);
+        }
+        .gift-bow {
+            position: absolute;
+            top: -20px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 3rem;
+            color: var(--gold);
+            z-index: 2;
+        }
+        .gift-lid {
+            position: absolute;
+            top: -8px; left: -12px; right: -12px;
+            height: 36px;
+            background: linear-gradient(135deg, #ff8c5a, #e63946);
+            border-radius: 10px 10px 4px 4px;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s;
+            transform-origin: bottom left;
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.2);
+        }
+        .gift-box-wrapper.opened .gift-lid {
+            transform: rotate(-120deg) translateY(-20px);
+            opacity: 0;
+        }
+        .gift-glow {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 0; height: 0;
+            background: radial-gradient(circle, rgba(240,165,0,0.4), transparent 70%);
+            border-radius: 50%;
+            transition: width 1s, height 1s;
+            pointer-events: none;
+        }
+        .gift-box-wrapper.opened .gift-glow {
+            width: 400px; height: 400px;
+        }
+
+        .tap-hint {
+            margin-top: 24px;
+            color: var(--muted);
+            font-size: 0.85rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        /* ===== SCREEN 5: FINAL MESSAGE ===== */
+        .final-message {
+            text-align: center;
+            max-width: 600px;
+        }
+        .final-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+        .final-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--gold), var(--gold-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            line-height: 1.3;
+        }
+        .final-text {
+            color: var(--muted);
+            font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+        .final-text strong {
+            color: var(--gold-light);
+            font-weight: 600;
+        }
+
+        .wish-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 12px;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 30px;
+        }
+        .wish-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            color: var(--fg);
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.5s, transform 0.5s, border-color 0.3s;
+        }
+        .wish-card.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .wish-card:hover {
+            border-color: var(--gold);
+        }
+        .wish-card i {
+            display: block;
+            font-size: 1.5rem;
+            color: var(--gold);
+            margin-bottom: 8px;
+        }
+
+        .btn-replay {
+            padding: 12px 36px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            border: 2px solid var(--gold);
+            border-radius: 60px;
+            cursor: pointer;
+            background: transparent;
+            color: var(--gold);
+            transition: all 0.3s;
+        }
+        .btn-replay:hover {
+            background: var(--gold);
+            color: var(--bg);
+            box-shadow: 0 8px 30px rgba(240,165,0,0.3);
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--bg2);
+            border: 1px solid var(--gold);
+            color: var(--gold-light);
+            padding: 12px 28px;
+            border-radius: 60px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            z-index: 999;
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* ===== CONFETTI CANVAS ===== */
+        #confettiCanvas {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* ===== AMBIENT BLOBS ===== */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.12;
+            pointer-events: none;
+            z-index: 1;
+        }
+        .blob-1 {
+            width: 400px; height: 400px;
+            background: var(--gold);
+            top: -100px; right: -100px;
+            animation: blobMove1 12s ease-in-out infinite;
+        }
+        .blob-2 {
+            width: 350px; height: 350px;
+            background: var(--accent);
+            bottom: -80px; left: -80px;
+            animation: blobMove2 15s ease-in-out infinite;
+        }
+        .blob-3 {
+            width: 250px; height: 250px;
+            background: var(--accent2);
+            top: 50%; left: 50%;
+            animation: blobMove3 10s ease-in-out infinite;
+        }
+        @keyframes blobMove1 {
+            0%, 100% { transform: translate(0,0); }
+            50% { transform: translate(-80px, 80px); }
+        }
+        @keyframes blobMove2 {
+            0%, 100% { transform: translate(0,0); }
+            50% { transform: translate(60px, -60px); }
+        }
+        @keyframes blobMove3 {
+            0%, 100% { transform: translate(-50%,-50%) scale(1); }
+            50% { transform: translate(-50%,-50%) scale(1.4); }
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar {
+            position: fixed;
+            top: 0; left: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold), var(--accent));
+            z-index: 200;
+            transition: width 0.6s ease;
+            box-shadow: 0 0 10px rgba(240,165,0,0.5);
+        }
+
+        /* ===== MEDIA ===== */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Blob ambient -->
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<!-- Partikel latar -->
+<canvas id="particleCanvas"></canvas>
+
+<!-- Confetti -->
+<canvas id="confettiCanvas"></canvas>
+
+<!-- Progress bar -->
+<div class="progress-bar" id="progressBar" style="width: 0%"></div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- ===== SCREEN 1: SPLASH ===== -->
+<div class="screen active" id="screen1">
+    <div class="splash-title">Happy Birthday</div>
+    <div class="splash-name">Mr. Adie</div>
+    <div class="splash-sub">Ada kejutan spesial buat kamu hari ini</div>
+    <button class="btn-main" onclick="goToScreen(2)" aria-label="Mulai permainan">
+        <i class="fas fa-play" style="margin-right:8px"></i> Mulai
+    </button>
+</div>
+
+<!-- ===== SCREEN 2: TIUP LILIN ===== -->
+<div class="screen" id="screen2">
+    <div class="game-header">Tiup Lilinnya, Adie!</div>
+    <div class="game-instruction">Klik tiap lilin untuk mematikannya</div>
+    <div class="candle-container" id="candleContainer"></div>
+    <div class="cake-base" style="margin-top:-4px;"></div>
+    <div class="lilin-counter" id="lilinCounter">5 lilin tersisa</div>
+</div>
+
+<!-- ===== SCREEN 3: TANGKAP HADIAH ===== -->
+<div class="screen" id="screen3">
+    <div class="game-header">Tangkap Hadiahnya!</div>
+    <div class="game-instruction">Klik hadiah yang jatuh sebelum sampai bawah</div>
+    <div class="gift-hud">
+        <div class="hud-item">
+            <div class="hud-label">Skor</div>
+            <div class="hud-value" id="giftScore">0</div>
+        </div>
+        <div class="hud-item">
+            <div class="hud-label">Waktu</div>
+            <div class="hud-value" id="giftTime">15</div>
+        </div>
+        <div class="hud-item">
+            <div class="hud-label">Target</div>
+            <div class="hud-value">10</div>
+        </div>
+    </div>
+    <canvas id="giftCanvas" width="400" height="350"></canvas>
+</div>
+
+<!-- ===== SCREEN 4: BUKA KADO ===== -->
+<div class="screen" id="screen4">
+    <div class="game-header">Satu Kado Spesial</div>
+    <div class="game-instruction">Klik kado ini untuk membukanya</div>
+    <div class="gift-box-wrapper" id="giftBox" onclick="openGift()" role="button" aria-label="Buka kado" tabindex="0">
+        <div class="gift-glow"></div>
+        <div class="gift-box-visual">
+            <div class="gift-lid"></div>
+            <div class="gift-box-body">
+                <div class="gift-ribbon-h"></div>
+                <div class="gift-ribbon-v"></div>
+            </div>
+        </div>
+        <div class="gift-bow"><i class="fas fa-ribbon"></i></div>
+    </div>
+    <div class="tap-hint" id="tapHint"><i class="fas fa-hand-pointer" style="margin-right:6px"></i> Ketuk untuk membuka</div>
+</div>
+
+<!-- ===== SCREEN 5: PESAN FINAL ===== -->
+<div class="screen" id="screen5">
+    <div class="final-message">
+        <div class="final-icon"><i class="fas fa-star" style="color:var(--gold)"></i></div>
+        <div class="final-title">Selamat Ulang Tahun,<br>Mr. Adie!</div>
+        <div class="final-text">
+            Semoga di umur yang baru ini, semua hal baik terus mengalir kepadamu.
+            Semoga <strong>kesehatan</strong> selalu terjaga, <strong>rezeki</strong> makin lancar,
+            dan <strong>kebahagiaan</strong>mu nggak pernah habis.
+            Kamu orang yang luar biasa, dan dunia ini lebih berwarna karena kamu ada di dalamnya.
+        </div>
+        <div class="wish-cards" id="wishCards">
+            <div class="wish-card"><i class="fas fa-heart"></i>Bahagia Selalu</div>
+            <div class="wish-card"><i class="fas fa-bolt"></i>Sukses Berkali</div>
+            <div class="wish-card"><i class="fas fa-shield-heart"></i>Sehat Terus</div>
+            <div class="wish-card"><i class="fas fa-coins"></i>Rezeki Melimpah</div>
+            <div class="wish-card"><i class="fas fa-rocket"></i>Makin Keren</div>
+            <div class="wish-card"><i class="fas fa-face-laugh-beam"></i>Tawa Tiap Hari</div>
+        </div>
+        <button class="btn-replay" onclick="replayAll()" aria-label="Main lagi">
+            <i class="fas fa-redo" style="margin-right:6px"></i> Main Lagi
+        </button>
+    </div>
+</div>
+
+<script>
+    // ===== UTILITAS =====
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function goToScreen(n) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        setTimeout(() => {
+            document.getElementById('screen' + n).classList.add('active');
+            // Update progress bar
+            const progress = ((n - 1) / 4) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            // Inisialisasi per screen
+            if (n === 2) initCandles();
+            if (n === 3) initGiftGame();
+            if (n === 5) {
+                document.getElementById('progressBar').style.width = '100%';
+                launchConfetti();
+                animateWishCards();
+            }
+        }, 300);
+    }
+
+    // ===== PARTIKEL LATAR =====
+    const pCanvas = document.getElementById('particleCanvas');
+    const pCtx = pCanvas.getContext('2d');
+    let particles = [];
+
+    function resizeParticleCanvas() {
+        pCanvas.width = window.innerWidth;
+        pCanvas.height = window.innerHeight;
+    }
+    resizeParticleCanvas();
+    window.addEventListener('resize', resizeParticleCanvas);
+
+    class Particle {
+        constructor() {
+            this.reset();
+        }
+        reset() {
+            this.x = Math.random() * pCanvas.width;
+            this.y = Math.random() * pCanvas.height;
+            this.size = Math.random() * 2 + 0.5;
+            this.speedY = -(Math.random() * 0.3 + 0.1);
+            this.speedX = (Math.random() - 0.5) * 0.2;
+            this.opacity = Math.random() * 0.4 + 0.1;
+            this.life = Math.random() * 200 + 100;
+            this.maxLife = this.life;
+        }
+        update() {
+            this.x += this.speedX;
+            this.y += this.speedY;
+            this.life--;
+            if (this.life <= 0) this.reset();
+        }
+        draw() {
+            const alpha = this.opacity * (this.life / this.maxLife);
+            pCtx.beginPath();
+            pCtx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+            pCtx.fillStyle = `rgba(240, 165, 0, ${alpha})`;
+            pCtx.fill();
+        }
+    }
+
+    for (let i = 0; i < 60; i++) particles.push(new Particle());
+
+    function animateParticles() {
+        pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+        particles.forEach(p => { p.update(); p.draw(); });
+        requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // ===== CONFETTI =====
+    const cCanvas = document.getElementById('confettiCanvas');
+    const cCtx = cCanvas.getContext('2d');
+    let confettiPieces = [];
+    let confettiActive = false;
+
+    function resizeConfetti() {
+        cCanvas.width = window.innerWidth;
+        cCanvas.height = window.innerHeight;
+    }
+    resizeConfetti();
+    window.addEventListener('resize', resizeConfetti);
+
+    class Confetti {
+        constructor() {
+            this.x = Math.random() * cCanvas.width;
+            this.y = Math.random() * -cCanvas.height;
+            this.w = Math.random() * 10 + 5;
+            this.h = Math.random() * 6 + 3;
+            this.speedY = Math.random() * 3 + 2;
+            this.speedX = (Math.random() - 0.5) * 2;
+            this.rotation = Math.random() * 360;
+            this.rotSpeed = (Math.random() - 0.5) * 10;
+            this.color = ['#f0a500', '#ffd166', '#ff6b35', '#e63946', '#fff5e0', '#06d6a0'][Math.floor(Math.random() * 6)];
+            this.opacity = 1;
+        }
+        update() {
+            this.y += this.speedY;
+            this.x += this.speedX;
+            this.rotation += this.rotSpeed;
+            if (this.y > cCanvas.height + 20) this.opacity = 0;
+        }
+        draw() {
+            if (this.opacity <= 0) return;
+            cCtx.save();
+            cCtx.translate(this.x, this.y);
+            cCtx.rotate((this.rotation * Math.PI) / 180);
+            cCtx.globalAlpha = this.opacity;
+            cCtx.fillStyle = this.color;
+            cCtx.fillRect(-this.w / 2, -this.h / 2, this.w, this.h);
+            cCtx.restore();
+        }
+    }
+
+    function launchConfetti() {
+        confettiPieces = [];
+        for (let i = 0; i < 200; i++) confettiPieces.push(new Confetti());
+        confettiActive = true;
+    }
+
+    function animateConfetti() {
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        if (confettiActive) {
+            confettiPieces.forEach(c => { c.update(); c.draw(); });
+            if (confettiPieces.every(c => c.opacity <= 0)) confettiActive = false;
+        }
+        requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    // ===== SCREEN 2: TIUP LILIN =====
+    let totalCandles = 5;
+    let candlesOut = 0;
+
+    function initCandles() {
+        const container = document.getElementById('candleContainer');
+        container.innerHTML = '';
+        candlesOut = 0;
+        totalCandles = 5;
+        document.getElementById('lilinCounter').textContent = totalCandles + ' lilin tersisa';
+
+        for (let i = 0; i < totalCandles; i++) {
+            const candle = document.createElement('div');
+            candle.className = 'candle';
+            candle.setAttribute('role', 'button');
+            candle.setAttribute('aria-label', 'Lilin ' + (i + 1));
+            candle.setAttribute('tabindex', '0');
+            candle.innerHTML = `
+                <div class="flame-wrap" id="flame${i}">
+                    <div class="flame-glow"></div>
+                    <div class="flame"></div>
+                </div>
+                <div class="candle-body"></div>
+            `;
+            candle.addEventListener('click', () => blowCandle(i));
+            candle.addEventListener('keydown', (e) => { if (e.key === 'Enter') blowCandle(i); });
+            // variasi tinggi lilin
+            const body = candle.querySelector('.candle-body');
+            const h = 70 + Math.random() * 40;
+            body.style.height = h + 'px';
+            container.appendChild(candle);
+        }
+    }
+
+    function blowCandle(index) {
+        const flame = document.getElementById('flame' + index);
+        if (!flame || flame.classList.contains('out')) return;
+
+        flame.classList.add('out');
+        candlesOut++;
+
+        // Efek asap
+        const smoke = document.createElement('div');
+        smoke.className = 'smoke';
+        smoke.style.left = flame.getBoundingClientRect().left + 'px';
+        smoke.style.top = flame.getBoundingClientRect().top + 'px';
+        smoke.style.position = 'fixed';
+        document.body.appendChild(smoke);
+        setTimeout(() => smoke.remove(), 1000);
+
+        const remaining = totalCandles - candlesOut;
+        document.getElementById('lilinCounter').textContent = remaining + ' lilin tersisa';
+
+        if (remaining === 0) {
+            showToast('Semua lilin padam! Bikin wish, Adie!');
+            setTimeout(() => goToScreen(3), 1800);
+        }
+    }
+
+    // ===== SCREEN 3: TANGKAP HADIAH =====
+    const gCanvas = document.getElementById('giftCanvas');
+    const gCtx = gCanvas.getContext('2d');
+    let giftScore = 0;
+    let giftTimeLeft = 15;
+    let giftInterval = null;
+    let giftAnimFrame = null;
+    let fallingGifts = [];
+    let sparkles = [];
+    let giftGameActive = false;
+
+    // Responsif canvas
+    function resizeGiftCanvas() {
+        const maxW = Math.min(400, window.innerWidth - 40);
+        const maxH = Math.min(350, window.innerHeight - 250);
+        gCanvas.width = maxW;
+        gCanvas.height = maxH;
+    }
+
+    class FallingGift {
+        constructor(canvasW) {
+            this.size = Math.random() * 16 + 22;
+            this.x = Math.random() * (canvasW - this.size * 2) + this.size;
+            this.y = -this.size;
+            this.speed = Math.random() * 2 + 1.5;
+            this.rotation = Math.random() * 360;
+            this.rotSpeed = (Math.random() - 0.5) * 4;
+            this.type = Math.floor(Math.random() * 3); // 0=kotak, 1=bintang, 2=lingkaran
+            this.colors = [
+                ['#f0a500', '#ffd166'],
+                ['#ff6b35', '#ffba08'],
+                ['#e63946', '#ff758f'],
+                ['#06d6a0', '#b7e4c7']
+            ];
+            this.colorPair = this.colors[Math.floor(Math.random() * this.colors.length)];
+            this.caught = false;
+            this.missed = false;
+        }
+        update() {
+            this.y += this.speed;
+            this.rotation += this.rotSpeed;
+        }
+        draw(ctx) {
+            ctx.save();
+            ctx.translate(this.x, this.y);
+            ctx.rotate((this.rotation * Math.PI) / 180);
+
+            if (this.type === 0) {
+                // Kotak hadiah
+                ctx.fillStyle = this.colorPair[0];
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.fillStyle = this.colorPair[1];
+                ctx.fillRect(-2, -this.size / 2, 4, this.size);
+                ctx.fillRect(-this.size / 2, -2, this.size, 4);
+            } else if (this.type === 1) {
+                // Bintang
+                ctx.fillStyle = this.colorPair[0];
+                drawStar(ctx, 0, 0, 5, this.size / 2, this.size / 4);
+            } else {
+                // Lingkaran
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size / 2, 0, Math.PI * 2);
+                ctx.fillStyle = this.colorPair[0];
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(0, 0, this.size / 3, 0, Math.PI * 2);
+                ctx.fillStyle = this.colorPair[1];
+                ctx.fill();
+            }
+            ctx.restore();
+        }
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+        let rot = (Math.PI / 2) * 3;
+        let step = Math.PI / spikes;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - outerR);
+        for (let i = 0; i < spikes; i++) {
+            ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+            rot += step;
+            ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+            rot += step;
+        }
+        ctx.closePath();
+        ctx.fill();
+    }
+
+    class Sparkle {
+        constructor(x, y) {
+            this.x = x; this.y = y;
+            this.size = Math.random() * 4 + 2;
+            this.life = 30;
+            this.maxLife = 30;
+            this.vx = (Math.random() - 0.5) * 6;
+            this.vy = (Math.random() - 0.5) * 6;
+            this.color = ['#f0a500', '#ffd166', '#fff'][Math.floor(Math.random() * 3)];
+        }
+        update() { this.x += this.vx; this.y += this.vy; this.life--; this.vx *= 0.95; this.vy *= 0.95; }
+        draw(ctx) {
+            const alpha = this.life / this.maxLife;
+            ctx.globalAlpha = alpha;
+            ctx.fillStyle = this.color;
+            ctx.beginPath();
+            ctx.arc(this.x, this.y, Math.max(0.1, this.size * alpha), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+    }
+
+    function initGiftGame() {
+        resizeGiftCanvas();
+        giftScore = 0;
+        giftTimeLeft = 15;
+        fallingGifts = [];
+        sparkles = [];
+        giftGameActive = true;
+        document.getElementById('giftScore').textContent = '0';
+        document.getElementById('giftTime').textContent = '15';
+
+        if (giftInterval) clearInterval(giftInterval);
+        if (giftAnimFrame) cancelAnimationFrame(giftAnimFrame);
+
+        // Spawn hadiah berkala
+        giftInterval = setInterval(() => {
+            if (!giftGameActive) return;
+            fallingGifts.push(new FallingGift(gCanvas.width));
+            // Kadang spawn 2 sekaligus
+            if (Math.random() < 0.3) fallingGifts.push(new FallingGift(gCanvas.width));
+        }, 500);
+
+        // Timer
+        const timerInterval = setInterval(() => {
+            if (!giftGameActive) { clearInterval(timerInterval); return; }
+            giftTimeLeft--;
+            document.getElementById('giftTime').textContent = giftTimeLeft;
+            if (giftTimeLeft <= 0) {
+                clearInterval(timerInterval);
+                endGiftGame();
+            }
+        }, 1000);
+
+        // Klik/tap handler
+        gCanvas.onpointerdown = handleGiftClick;
+
+        animateGiftGame();
+    }
+
+    function handleGiftClick(e) {
+        if (!giftGameActive) return;
+        const rect = gCanvas.getBoundingClientRect();
+        const scaleX = gCanvas.width / rect.width;
+        const scaleY = gCanvas.height / rect.height;
+        const mx = (e.clientX - rect.left) * scaleX;
+        const my = (e.clientY - rect.top) * scaleY;
+
+        for (let i = fallingGifts.length - 1; i >= 0; i--) {
+            const g = fallingGifts[i];
+            if (g.caught || g.missed) continue;
+            const dist = Math.hypot(mx - g.x, my - g.y);
+            if (dist < g.size) {
+                g.caught = true;
+                giftScore++;
+                document.getElementById('giftScore').textContent = giftScore;
+                // Sparkle effect
+                for (let s = 0; s < 8; s++) sparkles.push(new Sparkle(g.x, g.y));
+                if (giftScore >= 10) {
+                    endGiftGame(true);
+                }
+                break;
+            }
+        }
+    }
+
+    function endGiftGame(won = false) {
+        giftGameActive = false;
+        clearInterval(giftInterval);
+        gCanvas.onpointerdown = null;
+
+        if (won) {
+            showToast('Hebat! Kamu berhasil tangkap semuanya!');
+        } else if (giftScore >= 7) {
+            showToast('Bagus! ' + giftScore + ' hadiah tertangkap!');
+        } else {
+            showToast('Kamu dapat ' + giftScore + ' hadiah, lanjut ya!');
+        }
+        setTimeout(() => goToScreen(4), 2000);
+    }
+
+    function animateGiftGame() {
+        gCtx.clearRect(0, 0, gCanvas.width, gCanvas.height);
+
+        if (!giftGameActive && sparkles.length === 0) return;
+
+        // Update & gambar hadiah
+        for (let i = fallingGifts.length - 1; i >= 0; i--) {
+            const g = fallingGifts[i];
+            if (!g.caught && !g.missed) {
+                g.update();
+                if (g.y > gCanvas.height + g.size) {
+                    g.missed = true;
+                }
+                g.draw(gCtx);
+            }
+            if (g.caught || g.missed) {
+                fallingGifts.splice(i, 1);
+            }
+        }
+
+        // Update & gambar sparkle
+        for (let i = sparkles.length - 1; i >= 0; i--) {
+            sparkles[i].update();
+            sparkles[i].draw(gCtx);
+            if (sparkles[i].life <= 0) sparkles.splice(i, 1);
+        }
+
+        giftAnimFrame = requestAnimationFrame(animateGiftGame);
+    }
+
+    // ===== SCREEN 4: BUKA KADO =====
+    let giftOpened = false;
+
+    function openGift() {
+        if (giftOpened) return;
+        giftOpened = true;
+        document.getElementById('giftBox').classList.add('opened');
+        document.getElementById('tapHint').style.display = 'none';
+        showToast('Kado terbuka!');
+        // Confetti kecil di sini juga
+        confettiPieces = [];
+        for (let i = 0; i < 80; i++) confettiPieces.push(new Confetti());
+        confettiActive = true;
+        setTimeout(() => goToScreen(5), 2200);
+    }
+
+    // Keyboard support untuk kado
+    document.getElementById('giftBox').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') openGift();
+    });
+
+    // ===== SCREEN 5: ANIMASI WISH CARDS =====
+    function animateWishCards() {
+        const cards = document.querySelectorAll('.wish-card');
+        cards.forEach((card, i) => {
+            card.classList.remove('show');
+            setTimeout(() => card.classList.add('show'), 300 + i * 200);
+        });
+    }
+
+    // ===== REPLAY =====
+    function replayAll() {
+        giftOpened = false;
+        confettiActive = false;
+        confettiPieces = [];
+        cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+        document.querySelectorAll('.wish-card').forEach(c => c.classList.remove('show'));
+        document.getElementById('tapHint').style.display = '';
+        document.getElementById('giftBox').classList.remove('opened');
+        goToScreen(1);
+    }
+
+    // ===== AUDIO CONTEXT (suara klik sederhana) =====
+    let audioCtx = null;
+    function playClickSound() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.1);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.15);
+    }
+
+    // Tambahkan sound ke semua klik interaktif
+    document.addEventListener('click', () => {
+        try { playClickSound(); } catch(e) {}
+    }, { once: false });
+
+    // ===== MOUSE TRAIL (efek tambahan) =====
+    let mouseTrailActive = false;
+    document.addEventListener('mousemove', (e) => {
+        if (mouseTrailActive) return;
+        mouseTrailActive = true;
+        setTimeout(() => mouseTrailActive = false, 50);
+
+        const dot = document.createElement('div');
+        dot.style.cssText = `
+            position: fixed;
+            left: ${e.clientX}px;
+            top: ${e.clientY}px;
+            width: 6px; height: 6px;
+            background: rgba(240,165,0,0.4);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 50;
+            transition: all 0.6s ease;
+        `;
+        document.body.appendChild(dot);
+        requestAnimationFrame(() => {
+            dot.style.opacity = '0';
+            dot.style.transform = 'scale(3)';
+        });
+        setTimeout(() => dot.remove(), 600);
+    });
+</script>
+</body>
+</html>
